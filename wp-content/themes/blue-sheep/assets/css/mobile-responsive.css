@@ -1,0 +1,573 @@
+@media (max-width: 768px) {
+    body {
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .site-container,
+    .content-container {
+        width: 100%;
+        padding-inline: 14px;
+    }
+
+    h1 {
+        font-size: clamp(24px, 7vw, 32px);
+    }
+
+    h2 {
+        font-size: clamp(21px, 5.8vw, 27px);
+    }
+
+    h3 {
+        font-size: clamp(17px, 4.6vw, 21px);
+    }
+
+    .bs-top-chrome__inner {
+        padding: 4px 10px;
+        min-height: 34px;
+        gap: 8px;
+    }
+
+    .bs-top-socials {
+        display: none;
+    }
+
+    .bs-ticker {
+        gap: 8px;
+    }
+
+    .bs-ticker__badge {
+        font-size: 9px;
+        padding: 3px 6px;
+        border-width: 1.5px;
+        box-shadow: 2px 2px 0 #050f0c;
+    }
+
+    .bs-ticker__item {
+        font-size: 10px;
+    }
+
+    .site-header__inner {
+        min-height: 58px !important;
+        padding: 7px 12px !important;
+    }
+
+    .site-brand {
+        gap: 7px !important;
+    }
+
+    .site-brand__media {
+        flex: 0 0 36px !important;
+        width: 36px !important;
+        height: 36px !important;
+    }
+
+    .site-brand__name {
+        font-size: clamp(17px, 4.8vw, 20px) !important;
+    }
+
+    .site-navigation__toggle {
+        flex: 0 0 36px !important;
+        width: 36px !important;
+        height: 36px !important;
+        gap: 5px !important;
+    }
+
+    .site-navigation__toggle span {
+        width: 20px !important;
+    }
+
+    .site-navigation li > a {
+        min-height: 40px !important;
+        padding: 8px 6px !important;
+        font-size: 12.5px !important;
+    }
+
+    .hero-section {
+        min-height: 0 !important;
+        padding: 38px 14px 60px !important;
+    }
+
+    .hero-slide__img {
+        transform: scale(1);
+    }
+
+    .hero-slide.is-active .hero-slide__img,
+    .hero-slide.is-exiting .hero-slide__img {
+        transform: scale(1.03);
+    }
+
+    .hero-section__eyebrow {
+        margin-bottom: 8px;
+        font-size: 9.5px;
+        letter-spacing: 1.8px;
+    }
+
+    .hero-section h1 {
+        margin-bottom: 10px;
+        font-size: clamp(26px, 7.6vw, 34px);
+        line-height: 1.08;
+    }
+
+    .hero-section__content > p {
+        margin-bottom: 18px;
+        font-size: 13px;
+        line-height: 1.58;
+    }
+
+    .hero-section__actions {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .hero-section__actions .button {
+        flex: 1 1 125px;
+        width: auto;
+        min-height: 40px;
+        padding: 9px 12px;
+        font-size: 12px;
+    }
+
+    .hero-controls {
+        bottom: 12px;
+        padding: 4px 10px;
+        gap: 8px;
+    }
+
+    .hero-controls__location {
+        font-size: 9.5px;
+    }
+
+    .hero-controls__dot {
+        width: 6px;
+        height: 6px;
+    }
+
+    .hero-controls__dot.is-active {
+        width: 18px;
+    }
+
+    .section-padding {
+        padding: 40px 14px;
+    }
+
+    .homepage-section {
+        padding: 40px 0;
+    }
+
+    .section-eyebrow {
+        margin-bottom: 6px;
+        font-size: 9.5px;
+        letter-spacing: 1.6px;
+    }
+
+    .homepage h2 {
+        margin-bottom: 12px;
+        font-size: clamp(22px, 6vw, 28px);
+    }
+
+    .homepage p,
+    .intro-section p {
+        font-size: 13px;
+        line-height: 1.62;
+    }
+
+    .section-heading {
+        gap: 8px;
+        margin-bottom: 18px;
+    }
+
+    .text-link {
+        font-size: 12px;
+        margin-top: 4px;
+    }
+
+    .bs-dest-nav__btn {
+        width: 30px;
+        height: 30px;
+    }
+
+    .bs-dest-nav__btn svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    .bs-dest-marquee {
+        padding: 4px 0 10px;
+    }
+
+    .bs-dest-marquee__track {
+        gap: 12px;
+    }
+
+    .bs-dest-marquee__card {
+        flex: 0 0 206px;
+        width: 206px;
+        border-radius: 10px;
+    }
+
+    .bs-dest-marquee__card .content-card__image {
+        height: auto !important;
+        aspect-ratio: 16 / 10;
+    }
+
+    .bs-dest-marquee__card .content-card__body {
+        padding: 12px;
+    }
+
+    .bs-dest-marquee__card h3 {
+        font-size: 17px;
+        margin-bottom: 6px;
+    }
+
+    .bs-dest-marquee__card p {
+        font-size: 11.5px;
+        line-height: 1.48;
+        margin-bottom: 8px;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .content-grid,
+    .destination-grid,
+    .tour-grid,
+    .experience-grid,
+    .journal-grid,
+    .bs-related-section .destination-grid,
+    .bs-related-section .tour-grid,
+    .bs-related-section .experience-grid,
+    .bs-related-section .journal-grid,
+    .gallery-content .wp-block-gallery,
+    .gallery-content .gallery {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 12px !important;
+    }
+
+    .content-grid:has(> :only-child) {
+        grid-template-columns: minmax(0, 310px) !important;
+    }
+
+    .content-card,
+    .destination-card,
+    .tour-card,
+    .experience-card,
+    .journal-card {
+        border-radius: 10px;
+    }
+
+    .content-card__image {
+        height: auto !important;
+        aspect-ratio: 16 / 9;
+    }
+
+    .content-card__image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+    }
+
+    .content-card__body,
+    .destination-card__content,
+    .tour-card__content,
+    .experience-card__content,
+    .journal-card__content {
+        padding: 12px 11px 14px !important;
+    }
+
+    .content-card h3,
+    .destination-card__title,
+    .tour-card__content h2,
+    .experience-card__content h2,
+    .journal-card__content h2 {
+        font-size: 16.5px !important;
+        line-height: 1.2 !important;
+        margin-bottom: 6px !important;
+    }
+
+    .content-card p,
+    .destination-card__description,
+    .tour-card__content p,
+    .experience-card__content p,
+    .journal-card__excerpt {
+        font-size: 11.5px !important;
+        line-height: 1.48 !important;
+        margin-bottom: 10px !important;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .journal-card__date {
+        font-size: 9.5px;
+        padding: 3px 7px;
+        margin-bottom: 6px;
+    }
+
+    .destination-card__link,
+    .tour-card__link,
+    .experience-card__link,
+    .journal-card__link {
+        padding: 6px 10px;
+        font-size: 10.5px;
+        gap: 5px;
+    }
+
+    .gallery-content .wp-block-gallery img,
+    .gallery-content .gallery img,
+    .gallery-content > .wp-block-image img {
+        height: auto !important;
+        aspect-ratio: 4 / 3;
+    }
+
+    .gallery-content figcaption {
+        padding: 16px 8px 8px !important;
+        font-size: 10.5px !important;
+    }
+
+    .bs-flight-zone > .intro-section {
+        min-height: 270px;
+    }
+
+    .bs-flight-zone > .tours-section {
+        min-height: 360px;
+        padding-bottom: 135px;
+    }
+
+    .bs-airport-backdrop {
+        opacity: 0.78;
+    }
+
+    .bs-airport-svg {
+        inset: auto 0 0 0;
+        top: auto;
+        transform: none;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1440 / 580;
+    }
+
+    .bs-sakura-backdrop {
+        width: 100%;
+        opacity: 0.72;
+    }
+
+    .bs-sakura-svg {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1440 / 820;
+        right: 0;
+        bottom: 0;
+    }
+
+    .destinations-intro,
+    .tours-intro,
+    .experiences-intro,
+    .journal-intro,
+    .gallery-intro {
+        padding: 40px 0 38px !important;
+    }
+
+    .about-hero,
+    .contact-hero,
+    .tour-single .bs-single-hero,
+    .destination-single .bs-single-hero,
+    .experience-single .bs-single-hero,
+    .journal-single .bs-single-hero {
+        min-height: 0 !important;
+    }
+
+    .about-hero__overlay,
+    .contact-hero__overlay,
+    .bs-single-hero__overlay {
+        padding: 42px 0 36px !important;
+    }
+
+    .destinations-intro h1,
+    .tours-intro h1,
+    .experiences-intro h1,
+    .journal-intro h1,
+    .gallery-intro h1,
+    .about-hero h1,
+    .contact-hero h1,
+    .bs-single-hero__title {
+        font-size: clamp(26px, 7.2vw, 34px) !important;
+        margin-bottom: 10px;
+    }
+
+    .destinations-intro p,
+    .tours-intro p:not(.tours-intro__eyebrow),
+    .experiences-intro p:not(.experiences-intro__eyebrow),
+    .journal-intro p:not(.journal-intro__eyebrow),
+    .gallery-intro p:not(.gallery-intro__eyebrow),
+    .about-hero__description,
+    .contact-hero__description {
+        font-size: 13px !important;
+        line-height: 1.58 !important;
+    }
+
+    .destinations-listing,
+    .tours-listing,
+    .experiences-listing,
+    .journal-listing,
+    .gallery-section,
+    .contact-main,
+    .about-content-section,
+    .bs-single-body {
+        padding: 36px 0;
+    }
+
+    .bs-prose,
+    .about-content {
+        font-size: 14px;
+        line-height: 1.72;
+    }
+
+    .about-philosophy,
+    .bs-related-section {
+        padding: 42px 0;
+    }
+
+    .about-philosophy__heading,
+    .bs-related-heading {
+        margin-bottom: 24px;
+    }
+
+    .about-philosophy__grid {
+        grid-template-columns: 1fr !important;
+        gap: 14px;
+    }
+
+    .about-value-card {
+        padding: 20px 18px;
+    }
+
+    .about-value-card h3 {
+        font-size: 20px;
+    }
+
+    .bs-enquiry-panel {
+        padding: 22px 18px;
+    }
+
+    .bs-enquiry-panel h2 {
+        font-size: 23px;
+    }
+
+    .contact-form-column .contact-content {
+        padding: 20px 16px;
+    }
+
+    .contact-explore-tile {
+        padding: 14px;
+    }
+
+    .contact-explore-tile strong {
+        font-size: 18px;
+    }
+
+    .journey-cta,
+    .about-cta,
+    .contact-cta,
+    .gallery-cta {
+        padding: 46px 14px 44px !important;
+    }
+
+    .journey-cta h2,
+    .about-cta h2,
+    .contact-cta h2,
+    .gallery-cta h2 {
+        font-size: clamp(23px, 6.4vw, 30px) !important;
+        margin-bottom: 10px;
+    }
+
+    .journey-cta p,
+    .about-cta p:not(.about-section__eyebrow),
+    .contact-cta p:not(.contact-section__eyebrow),
+    .gallery-cta p:not(.gallery-cta__eyebrow) {
+        font-size: 13px !important;
+        line-height: 1.6 !important;
+        margin-bottom: 18px;
+    }
+
+    .journey-cta .button,
+    .about-cta__button,
+    .gallery-cta__button {
+        padding: 11px 22px;
+        min-height: 40px;
+        font-size: 12px;
+    }
+
+    .bs-footer__body {
+        padding: 34px 0 22px;
+    }
+
+    .bs-footer__grid {
+        gap: 24px;
+        padding-bottom: 26px;
+    }
+
+    .bs-footer__logo {
+        width: 36px;
+        height: 36px;
+    }
+
+    .bs-footer__brand-name {
+        font-size: 23px;
+    }
+
+    .bs-footer__tagline,
+    .bs-footer__links a,
+    .bs-footer__contact-list li {
+        font-size: 12.5px;
+    }
+
+    .bs-footer__heading {
+        font-size: 18px;
+        margin-bottom: 12px;
+    }
+
+    .bs-floating-dock {
+        right: 8px !important;
+        bottom: 10px !important;
+        gap: 7px !important;
+    }
+
+    .bs-fab,
+    .bs-scroll-top {
+        width: 36px !important;
+        height: 36px !important;
+    }
+
+    .bs-fab svg {
+        width: 17px !important;
+        height: 17px !important;
+    }
+
+    .bs-scroll-top__arrow {
+        width: 14px;
+        height: 14px;
+    }
+
+    .bs-fab__tooltip {
+        display: none;
+    }
+}
+
+@media (max-width: 359px) {
+    .content-grid,
+    .destination-grid,
+    .tour-grid,
+    .experience-grid,
+    .journal-grid,
+    .bs-related-section .destination-grid,
+    .bs-related-section .tour-grid,
+    .bs-related-section .experience-grid,
+    .bs-related-section .journal-grid {
+        grid-template-columns: 1fr !important;
+    }
+}

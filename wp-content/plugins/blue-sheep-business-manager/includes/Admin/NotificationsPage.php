@@ -21,6 +21,8 @@ final class NotificationsPage
 
     private NotificationService $notification_service;
 
+    private string $custom_error = '';
+
     /**
      * Initialize the page.
      */
@@ -63,6 +65,10 @@ final class NotificationsPage
         }
 
         $settings = $this->settings_service->getSettings();
+        $brochure_info = $this->settings_service->getBrochureAttachmentInfo();
+        $max_size_label = (string) size_format(
+            $this->settings_service->getMaxAttachmentBytes()
+        );
 
         $preview = $this->template_renderer->render(
             $settings['subject'],
@@ -194,6 +200,106 @@ final class NotificationsPage
                                 </p>
                             </td>
                         </tr>
+
+                        <tr>
+                            <th scope="row">
+                                <label for="bsbm-select-brochure">
+                                    <?php
+                                    esc_html_e(
+                                        'Brochure Attachment (PDF)',
+                                        'blue-sheep-business-manager'
+                                    );
+                                    ?>
+                                </label>
+                            </th>
+
+                            <td>
+                                <input
+                                    type="hidden"
+                                    id="bsbm-brochure-attachment-id"
+                                    name="brochure_attachment_id"
+                                    value="<?php echo esc_attr((string) $settings['brochure_attachment_id']); ?>"
+                                >
+
+                                <div
+                                    id="bsbm-brochure-summary"
+                                    style="margin-bottom: 10px;"
+                                >
+                                    <?php if ($brochure_info === null) : ?>
+                                        <span class="description">
+                                            <?php
+                                            esc_html_e(
+                                                'No brochure PDF selected.',
+                                                'blue-sheep-business-manager'
+                                            );
+                                            ?>
+                                        </span>
+                                    <?php elseif ($brochure_info['valid']) : ?>
+                                        <strong>
+                                            <?php echo esc_html($brochure_info['filename']); ?>
+                                        </strong>
+                                        <?php if ($brochure_info['size_formatted'] !== '') : ?>
+                                            <span>
+                                                (<?php echo esc_html($brochure_info['size_formatted']); ?>)
+                                            </span>
+                                        <?php endif; ?>
+                                    <?php else : ?>
+                                        <span style="color: #b32d2e; font-weight: 600;">
+                                            <?php
+                                            echo esc_html(
+                                                sprintf(
+                                                    /* translators: %s: attachment validation error */
+                                                    __('Warning: %s This attachment will be skipped until replaced or removed.', 'blue-sheep-business-manager'),
+                                                    (string) ($brochure_info['error'] ?? 'Invalid attachment.')
+                                                )
+                                            );
+                                            ?>
+                                        </span>
+                                    <?php endif; ?>
+                                </div>
+
+                                <p>
+                                    <button
+                                        type="button"
+                                        id="bsbm-select-brochure"
+                                        class="button button-secondary"
+                                    >
+                                        <?php
+                                        esc_html_e(
+                                            'Select Brochure PDF',
+                                            'blue-sheep-business-manager'
+                                        );
+                                        ?>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        id="bsbm-remove-brochure"
+                                        class="button-link button-link-delete"
+                                        style="margin-left: 10px; <?php echo $settings['brochure_attachment_id'] > 0 ? '' : 'display: none;'; ?>"
+                                    >
+                                        <?php
+                                        esc_html_e(
+                                            'Remove Brochure',
+                                            'blue-sheep-business-manager'
+                                        );
+                                        ?>
+                                    </button>
+                                </p>
+
+                                <p class="description">
+                                    <?php
+                                    echo esc_html(
+                                        sprintf(
+                                            /* translators: %s: max attachment file size */
+                                            __('Optional. Choose a PDF brochure from the WordPress Media Library (maximum %s). Click "Save Notification Settings" after selecting or removing a file.', 'blue-sheep-business-manager'),
+                                            $max_size_label
+                                        )
+                                    );
+                                    ?>
+                                </p>
+                            </td>
+                        </tr>
                     </tbody>
                 </table>
 
@@ -313,6 +419,26 @@ final class NotificationsPage
                     </strong>
                     <?php echo esc_html($preview['subject']); ?>
                 </p>
+
+                <p>
+                    <strong>
+                        <?php esc_html_e('Attachment:', 'blue-sheep-business-manager'); ?>
+                    </strong>
+                    <?php if ($brochure_info === null) : ?>
+                        <?php esc_html_e('None', 'blue-sheep-business-manager'); ?>
+                    <?php elseif ($brochure_info['valid']) : ?>
+                        <?php
+                        echo esc_html(
+                            $brochure_info['filename']
+                            . ($brochure_info['size_formatted'] !== ''
+                                ? ' (' . $brochure_info['size_formatted'] . ')'
+                                : '')
+                        );
+                        ?>
+                    <?php else : ?>
+                        <?php esc_html_e('Unavailable (skipped due to invalid or missing file)', 'blue-sheep-business-manager'); ?>
+                    <?php endif; ?>
+                </p>
             </div>
 
             <div
@@ -341,7 +467,7 @@ final class NotificationsPage
             <p>
                 <?php
                 esc_html_e(
-                    'Send the current saved template to an email address for delivery testing. This does not create a customer enquiry or business notification record.',
+                    'Send the current saved template (and any valid saved brochure attachment) to an email address for delivery testing. This does not create a customer enquiry or business notification record.',
                     'blue-sheep-business-manager'
                 );
                 ?>
@@ -390,6 +516,107 @@ final class NotificationsPage
                 ?>
             </form>
         </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const selectButton = document.getElementById('bsbm-select-brochure');
+                const removeButton = document.getElementById('bsbm-remove-brochure');
+                const hiddenInput = document.getElementById('bsbm-brochure-attachment-id');
+                const summary = document.getElementById('bsbm-brochure-summary');
+
+                if (!selectButton || !removeButton || !hiddenInput || !summary) {
+                    return;
+                }
+
+                const labels = <?php
+                    echo wp_json_encode([
+                        'modalTitle' => __('Select Enquiry Brochure PDF', 'blue-sheep-business-manager'),
+                        'buttonText' => __('Use This Brochure', 'blue-sheep-business-manager'),
+                        'unsavedSelection' => __('(Save settings to apply)', 'blue-sheep-business-manager'),
+                        'removedText' => __('No brochure PDF selected. Click "Save Notification Settings" to apply.', 'blue-sheep-business-manager'),
+                        'mediaUnavailable' => __('WordPress Media Library could not be opened. Refresh the page and try again.', 'blue-sheep-business-manager'),
+                    ]);
+                ?>;
+
+                let mediaFrame = null;
+
+                function renderSummaryText(text, isStrong, suffix) {
+                    summary.textContent = '';
+
+                    if (isStrong) {
+                        const strong = document.createElement('strong');
+                        strong.textContent = text;
+                        summary.appendChild(strong);
+
+                        if (suffix) {
+                            const span = document.createElement('span');
+                            span.textContent = ' ' + suffix;
+                            summary.appendChild(span);
+                        }
+                    } else {
+                        const span = document.createElement('span');
+                        span.className = 'description';
+                        span.textContent = text;
+                        summary.appendChild(span);
+                    }
+                }
+
+                selectButton.addEventListener('click', function (event) {
+                    event.preventDefault();
+
+                    if (typeof wp === 'undefined' || !wp.media) {
+                        renderSummaryText(labels.mediaUnavailable, false, '');
+                        return;
+                    }
+
+                    if (!mediaFrame) {
+                        mediaFrame = wp.media({
+                            title: labels.modalTitle,
+                            button: {
+                                text: labels.buttonText
+                            },
+                            library: {
+                                type: 'application/pdf'
+                            },
+                            multiple: false
+                        });
+
+                        mediaFrame.on('select', function () {
+                            const selection = mediaFrame.state().get('selection').first();
+                            if (!selection) {
+                                return;
+                            }
+
+                            const attachment = selection.toJSON();
+                            const attachmentId = Number(attachment.id) || 0;
+
+                            if (attachmentId <= 0) {
+                                return;
+                            }
+
+                            hiddenInput.value = String(attachmentId);
+
+                            const filename = attachment.filename || attachment.title || ('Attachment #' + attachmentId);
+                            const sizeText = attachment.filesizeHumanReadable
+                                ? '(' + attachment.filesizeHumanReadable + ') ' + labels.unsavedSelection
+                                : labels.unsavedSelection;
+
+                            renderSummaryText(filename, true, sizeText);
+                            removeButton.style.display = 'inline-block';
+                        });
+                    }
+
+                    mediaFrame.open();
+                });
+
+                removeButton.addEventListener('click', function (event) {
+                    event.preventDefault();
+                    hiddenInput.value = '0';
+                    renderSummaryText(labels.removedText, false, '');
+                    removeButton.style.display = 'none';
+                });
+            });
+        </script>
         <?php
     }
 
@@ -437,6 +664,38 @@ final class NotificationsPage
             return 'error';
         }
 
+        $raw_attachment_id = isset($_POST['brochure_attachment_id'])
+            && is_string($_POST['brochure_attachment_id'])
+            ? trim(sanitize_text_field(wp_unslash($_POST['brochure_attachment_id'])))
+            : '0';
+
+        if ($raw_attachment_id === '') {
+            $raw_attachment_id = '0';
+        }
+
+        if (!ctype_digit($raw_attachment_id)) {
+            $this->custom_error = __(
+                'Invalid brochure attachment selected.',
+                'blue-sheep-business-manager'
+            );
+
+            return 'invalid_attachment';
+        }
+
+        $brochure_attachment_id = (int) $raw_attachment_id;
+        $attachment_check = $this->settings_service->validateAttachmentId(
+            $brochure_attachment_id
+        );
+
+        if (!$attachment_check['valid']) {
+            $this->custom_error = (string) (
+                $attachment_check['error']
+                ?? __('Selected brochure attachment is not valid.', 'blue-sheep-business-manager')
+            );
+
+            return 'invalid_attachment';
+        }
+
         $settings = [
             'enabled' => isset($_POST['enabled'])
                 && $_POST['enabled'] === '1',
@@ -448,6 +707,7 @@ final class NotificationsPage
                 && is_string($_POST['body'])
                 ? wp_kses_post(wp_unslash($_POST['body']))
                 : '',
+            'brochure_attachment_id' => $brochure_attachment_id,
         ];
 
         if (
@@ -457,27 +717,24 @@ final class NotificationsPage
             return 'error';
         }
 
-        $saved = $this->settings_service->saveSettings($settings);
-
-        if ($saved) {
-            return 'settings_saved';
-        }
-
         $current = $this->settings_service->getSettings();
 
         if (
             $current['enabled'] === $settings['enabled']
             && $current['subject'] === $settings['subject']
             && $current['body'] === $settings['body']
+            && $current['brochure_attachment_id'] === $settings['brochure_attachment_id']
         ) {
             return 'unchanged';
         }
 
-        return 'error';
+        $saved = $this->settings_service->saveSettings($settings);
+
+        return $saved ? 'settings_saved' : 'error';
     }
 
     /**
-     * Send a test email using the current saved template.
+     * Send a test email using the current saved template and brochure attachment.
      */
     private function handleTestEmailSubmission(): string
     {
@@ -517,10 +774,13 @@ final class NotificationsPage
             $this->getSampleData()
         );
 
+        $attachments = $this->settings_service->getVerifiedAttachments();
+
         $result = $this->notification_service->sendTestEmail(
             $recipient,
             $rendered['subject'],
-            $rendered['body']
+            $rendered['body'],
+            $attachments
         );
 
         return $result['success']
@@ -562,10 +822,19 @@ final class NotificationsPage
                     'blue-sheep-business-manager'
                 ),
             ],
+            'invalid_attachment' => [
+                'error',
+                $this->custom_error !== ''
+                    ? $this->custom_error
+                    : __(
+                        'The selected brochure attachment is invalid.',
+                        'blue-sheep-business-manager'
+                    ),
+            ],
             'test_sent' => [
                 'success',
                 __(
-                    'WordPress accepted the test email for sending. Check the recipient inbox to verify delivery.',
+                    'WordPress accepted the test email for sending. Check the recipient inbox (or LocalWP Mailpit) to verify delivery and attachment.',
                     'blue-sheep-business-manager'
                 ),
             ],

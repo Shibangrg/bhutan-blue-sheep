@@ -17,6 +17,11 @@ final class AdminMenu
     private ?QuotationsPage $quotations_page = null;
 
     /**
+     * Hook suffix for the Notifications admin screen.
+     */
+    private ?string $notifications_hook = null;
+
+    /**
      * Register administration hooks.
      */
     public function register(): void
@@ -29,6 +34,9 @@ final class AdminMenu
 
         // Register the administration menus.
         add_action('admin_menu', [$this, 'registerMenus']);
+
+        // Load screen-specific admin assets.
+        add_action('admin_enqueue_scripts', [$this, 'enqueueAssets']);
     }
 
     /**
@@ -103,7 +111,7 @@ final class AdminMenu
             [$bookings_page, 'render']
         );
 
-        add_submenu_page(
+        $notifications_hook = add_submenu_page(
             'bsbm-dashboard',
             __('Notifications', 'blue-sheep-business-manager'),
             __('Notifications', 'blue-sheep-business-manager'),
@@ -111,5 +119,28 @@ final class AdminMenu
             'bsbm-notifications',
             [$notifications_page, 'render']
         );
+
+        $this->notifications_hook = is_string($notifications_hook)
+            ? $notifications_hook
+            : null;
+    }
+
+    /**
+     * Enqueue assets required by specific Business Manager admin pages.
+     */
+    public function enqueueAssets(string $hook_suffix): void
+    {
+        if (
+            $this->notifications_hook === null
+            || $hook_suffix !== $this->notifications_hook
+        ) {
+            return;
+        }
+
+        if (!current_user_can('manage_options')) {
+            return;
+        }
+
+        wp_enqueue_media();
     }
 }

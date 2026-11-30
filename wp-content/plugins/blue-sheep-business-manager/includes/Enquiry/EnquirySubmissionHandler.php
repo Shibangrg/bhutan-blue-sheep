@@ -2,6 +2,8 @@
 
 namespace BlueSheep\BusinessManager\Enquiry;
 
+use BlueSheep\BusinessManager\Modules\Notifications\NotificationService;
+
 if (!defined('ABSPATH')) {
     exit;
 }
@@ -9,10 +11,9 @@ if (!defined('ABSPATH')) {
 /**
  * Handles public enquiry form submissions.
  *
- * Validates submissions and persists customer and enquiry
- * records through EnquiryPersistenceService.
- *
- * Email notifications remain disabled.
+ * Validates submissions, persists customer and enquiry records through
+ * EnquiryPersistenceService, and triggers automated acknowledgement emails
+ * when enabled in Notification Settings.
  */
 final class EnquirySubmissionHandler
 {
@@ -116,11 +117,53 @@ final class EnquirySubmissionHandler
             $this->redirect('save_failed');
         }
 
-        /*
-         * Both customer and enquiry records have been committed.
-         *
-         * Email notifications are intentionally disabled.
-         */
+        // Trigger the automated acknowledgement email if enabled.
+        // Email failures must never roll back or block a committed enquiry.
+        $enquiry_id = isset($save_result['enquiry_id'])
+            ? (int) $save_result['enquiry_id']
+            : 0;
+        $recipient = isset($result['data']['email'])
+            && is_string($result['data']['email'])
+            ? $result['data']['email']
+            : '';
+        $customer_name = isset($result['data']['full_name'])
+            && is_string($result['data']['full_name'])
+            ? $result['data']['full_name']
+            : '';
+
+        if ($enquiry_id > 0 && $recipient !== '') {
+            try {
+                $notification_service = new NotificationService();
+                $notification_result = $notification_service->sendEnquiryAcknowledgement(
+                    $enquiry_id,
+                    $recipient,
+                    $customer_name
+                );
+
+                if (
+                    !$notification_result['success']
+                    && ($notification_result['status'] ?? '') !== 'disabled'
+                ) {
+                    error_log(
+                        sprintf(
+                            '[BSBM] Enquiry #%d acknowledgement notification status "%s": %s',
+                            $enquiry_id,
+                            (string) ($notification_result['status'] ?? 'unknown'),
+                            (string) ($notification_result['error'] ?? 'No error detail.')
+                        )
+                    );
+                }
+            } catch (\Throwable $exception) {
+                error_log(
+                    sprintf(
+                        '[BSBM] Unexpected acknowledgement notification exception for enquiry #%d: %s',
+                        $enquiry_id,
+                        $exception->getMessage()
+                    )
+                );
+            }
+        }
+
         $this->redirect('success');
     }
 

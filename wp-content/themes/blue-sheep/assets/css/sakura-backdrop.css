@@ -1,0 +1,89 @@
+/* ==========================================================================
+   Retractable Cherry Blossom Tree Backdrop (Viewport-Adaptive)
+   ========================================================================== */
+.experiences-section {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.experiences-section > .site-container {
+    position: relative;
+    z-index: 2;
+}
+
+.experiences-section .content-card {
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+}
+
+.bs-sakura-backdrop {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(100%, 1920px);
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    opacity: 0.9;
+}
+
+.bs-sakura-svg {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    filter: drop-shadow(0 6px 14px rgba(23, 61, 50, 0.08));
+}
+
+.bs-sakura-branch {
+    will-change: stroke-dashoffset;
+}
+
+.bs-sakura-leaf,
+.bs-sakura-bloom,
+.bs-sakura-petal {
+    transform-box: fill-box;
+    transform-origin: center;
+    will-change: transform, opacity;
+}
+
+.bs-sakura-leaf {
+    transform-origin: 50% 100%;
+}
+
+/* Keep the canopy full and balanced on narrow/mobile screens */
+@media (max-width: 900px) {
+    .bs-sakura-backdrop {
+        width: 100%;
+        opacity: 0.62;
+    }
+
+    .bs-sakura-svg {
+        width: 135%;
+        max-width: none;
+    }
+}
+
+@media (max-width: 560px) {
+    .bs-sakura-svg {
+        width: 175%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bs-sakura-branch {
+        stroke-dashoffset: 0 !important;
+    }
+
+    .bs-sakura-leaf,
+    .bs-sakura-bloom,
+    .bs-sakura-petal {
+        opacity: 1 !important;
+    }
+}

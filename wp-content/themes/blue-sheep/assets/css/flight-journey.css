@@ -1,0 +1,140 @@
+.bs-flight-zone {
+    position: relative;
+    isolation: isolate;
+    overflow-x: clip;
+}
+
+.bs-flight-zone > .intro-section,
+.bs-flight-zone > .destinations-section,
+.bs-flight-zone > .tours-section {
+    position: relative;
+    z-index: auto !important;
+    isolation: auto !important;
+    transform: none !important;
+    overflow: visible !important;
+}
+
+.bs-flight-zone > .intro-section {
+    min-height: clamp(380px, 48vh, 520px);
+    display: flex;
+    align-items: center;
+}
+
+.bs-flight-zone > .intro-section > .content-container,
+.bs-flight-zone > .destinations-section > .site-container,
+.bs-flight-zone > .destinations-section > .bs-dest-marquee,
+.bs-flight-zone > .tours-section > .site-container {
+    position: relative;
+    z-index: 4;
+}
+
+.bs-flight-zone > .tours-section {
+    min-height: clamp(500px, 60vh, 660px);
+}
+
+.bs-flight-zone > .tours-section .content-card {
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+}
+
+.bs-flight-stage {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.bs-flight-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+}
+
+.bs-plane-actor,
+.bs-plane-shadow {
+    will-change: transform, opacity;
+}
+
+.bs-jet-navlight {
+    animation: bs-navlight-blink 1.8s ease-in-out infinite;
+}
+
+@keyframes bs-navlight-blink {
+    0%, 72%, 100% { opacity: 0.95; }
+    84% { opacity: 0.25; }
+}
+
+.bs-airport-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    overflow: hidden;
+    opacity: 0.92;
+}
+
+.bs-airport-backdrop::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        180deg,
+        rgba(245, 240, 230, 0.72) 0%,
+        rgba(245, 240, 230, 0.14) 24%,
+        transparent 48%,
+        rgba(245, 240, 230, 0.26) 100%
+    );
+    pointer-events: none;
+}
+
+.bs-airport-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.bs-runway-lights circle {
+    animation: bs-runway-pulse 2.4s ease-in-out infinite;
+}
+
+.bs-runway-lights circle:nth-child(even) {
+    animation-delay: 1.2s;
+}
+
+@keyframes bs-runway-pulse {
+    0%, 100% { opacity: 0.92; }
+    50% { opacity: 0.35; }
+}
+
+.bs-runway-beacon {
+    opacity: 0;
+    transition: opacity 0.35s ease;
+}
+
+.bs-runway-beacon.is-landed {
+    opacity: 1;
+}
+
+@media (max-width: 960px) {
+    .bs-airport-backdrop {
+        opacity: 0.68;
+    }
+}
+
+@media (max-width: 600px) {
+    .bs-airport-backdrop {
+        opacity: 0.52;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bs-jet-navlight,
+    .bs-runway-lights circle {
+        animation: none;
+    }
+}

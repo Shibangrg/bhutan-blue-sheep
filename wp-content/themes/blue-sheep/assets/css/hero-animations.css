@@ -1,0 +1,378 @@
+/* ==========================================================================
+   1. Homepage Rotating Hero Backdrop + Brand Forest-Green Tint
+   ========================================================================== */
+.hero-section {
+    position: relative;
+    overflow: hidden;
+    background-color: #0e261f;
+}
+
+.hero-slides {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.hero-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 1.35s ease-in-out, visibility 1.35s ease-in-out;
+    will-change: opacity;
+}
+
+.hero-slide.is-active {
+    opacity: 1;
+    visibility: visible;
+    z-index: 1;
+}
+
+.hero-slide.is-exiting {
+    opacity: 0;
+    visibility: visible;
+    z-index: 0;
+}
+
+.hero-slide__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    transform: scale(1.02);
+    transition: transform 7.5s ease-out;
+    will-change: transform;
+}
+
+.hero-slide.is-active .hero-slide__img,
+.hero-slide.is-exiting .hero-slide__img {
+    transform: scale(1.1);
+}
+
+/* Forest-green brand tint for crisp headline visibility over any destination photo */
+.hero-section__overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1 !important;
+    background:
+        linear-gradient(
+            108deg,
+            rgba(12, 42, 33, 0.84) 0%,
+            rgba(23, 61, 50, 0.66) 48%,
+            rgba(18, 52, 42, 0.44) 100%
+        ),
+        radial-gradient(
+            circle at 18% 52%,
+            rgba(10, 32, 26, 0.34) 0%,
+            transparent 68%
+        );
+    pointer-events: none;
+}
+
+.hero-section__content {
+    position: relative;
+    z-index: 2;
+}
+
+/* Hero Slideshow Controls (Location Pill + Dots) */
+.hero-controls {
+    position: absolute;
+    right: clamp(20px, 4vw, 56px);
+    bottom: clamp(18px, 3.5vw, 34px);
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(11, 31, 25, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(184, 149, 83, 0.45);
+}
+
+.hero-controls__location {
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #f5f0e6;
+    transition: opacity 0.25s ease;
+    white-space: nowrap;
+}
+
+.hero-controls__dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.hero-controls__dot {
+    width: 9px;
+    height: 9px;
+    padding: 0;
+    border: 1px solid rgba(245, 240, 230, 0.7);
+    border-radius: 999px;
+    background: transparent;
+    cursor: pointer;
+    transition: width 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.hero-controls__dot.is-active {
+    width: 26px;
+    background: #d4af6a;
+    border-color: #d4af6a;
+}
+
+.hero-controls__dot:hover {
+    border-color: #d4af6a;
+}
+
+@media (max-width: 768px) {
+    .hero-controls {
+        right: 50%;
+        transform: translateX(50%);
+        bottom: 14px;
+        padding: 6px 12px;
+        gap: 10px;
+    }
+
+    .hero-controls__location {
+        font-size: 11px;
+    }
+}
+
+/* ==========================================================================
+   2. Bi-Directional Scroll-Reveal Content Animations
+   Reveals with stagger on scroll down; reverses crisply on scroll back up
+   ========================================================================== */
+html.bs-reveal-ready [data-reveal] {
+    opacity: 0;
+    will-change: opacity, transform;
+    transition:
+        opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: 0ms;
+}
+
+html.bs-reveal-ready [data-reveal="up"] {
+    transform: translate3d(0, 38px, 0);
+}
+
+html.bs-reveal-ready [data-reveal="down"] {
+    transform: translate3d(0, -30px, 0);
+}
+
+html.bs-reveal-ready [data-reveal="left"] {
+    transform: translate3d(-40px, 0, 0);
+}
+
+html.bs-reveal-ready [data-reveal="right"] {
+    transform: translate3d(40px, 0, 0);
+}
+
+html.bs-reveal-ready [data-reveal="zoom"] {
+    transform: scale(0.92);
+}
+
+html.bs-reveal-ready [data-reveal="fade"] {
+    transform: none;
+}
+
+html.bs-reveal-ready [data-reveal].is-revealed {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition:
+        opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--bs-reveal-delay, 0ms);
+}
+
+/* ==========================================================================
+   3. Subtle Card & Image Micro-Interactions
+   ========================================================================== */
+.content-card {
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.3s ease;
+}
+
+.content-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 18px 36px rgba(14, 38, 31, 0.12);
+}
+
+.content-card__image {
+    overflow: hidden;
+    display: block;
+}
+
+.content-card__image img {
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.content-card:hover .content-card__image img {
+    transform: scale(1.06);
+}
+
+/* ==========================================================================
+   4. Infinite Sideways Destinations Marquee (Front Page)
+   ========================================================================== */
+.destinations-section {
+    overflow: hidden;
+}
+
+.destinations-section__header-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+
+.bs-dest-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.bs-dest-nav__btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid rgba(23, 61, 50, 0.25);
+    background: #ffffff;
+    color: #173d32;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.bs-dest-nav__btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+.bs-dest-nav__btn:hover,
+.bs-dest-nav__btn:focus-visible {
+    background: #173d32;
+    border-color: #173d32;
+    color: #f5f0e6;
+    transform: translateY(-1px);
+    outline: none;
+}
+
+.bs-dest-marquee {
+    position: relative;
+    width: 100%;
+    padding: 12px 0 24px;
+}
+
+.bs-dest-marquee__viewport {
+    overflow: hidden;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: pan-y;
+    mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+}
+
+.bs-dest-marquee__viewport.is-dragging {
+    cursor: grabbing;
+}
+
+.bs-dest-marquee__track {
+    display: flex;
+    align-items: stretch;
+    gap: 24px;
+    padding: 8px 0 14px;
+    width: max-content;
+    will-change: transform;
+}
+
+.bs-dest-marquee__card {
+    flex: 0 0 360px;
+    width: 360px;
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    border: 1px solid rgba(23, 61, 50, 0.1);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.bs-dest-marquee__card:hover {
+    border-color: rgba(184, 149, 83, 0.55);
+}
+
+.bs-dest-marquee__card .content-card__image {
+    position: relative;
+    height: 235px;
+    width: 100%;
+    background: #14332a;
+}
+
+.bs-dest-marquee__card .content-card__image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    pointer-events: none;
+}
+
+.bs-dest-marquee__card .content-card__body {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.bs-dest-marquee__card .content-card__body .text-link {
+    margin-top: auto;
+    padding-top: 8px;
+}
+
+@media (max-width: 768px) {
+    .bs-dest-marquee__viewport {
+        mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent);
+        -webkit-mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent);
+    }
+
+    .bs-dest-marquee__track {
+        gap: 16px;
+    }
+
+    .bs-dest-marquee__card {
+        flex: 0 0 290px;
+        width: 290px;
+    }
+
+    .bs-dest-marquee__card .content-card__image {
+        height: 195px;
+    }
+}
+
+/* Respect accessibility settings */
+@media (prefers-reduced-motion: reduce) {
+    .hero-slide,
+    .hero-slide__img,
+    html.bs-reveal-ready [data-reveal],
+    .content-card,
+    .content-card__image img {
+        transition: none !important;
+        transform: none !important;
+    }
+
+    html.bs-reveal-ready [data-reveal] {
+        opacity: 1 !important;
+    }
+
+    .bs-dest-marquee__viewport {
+        overflow-x: auto;
+        mask-image: none;
+        -webkit-mask-image: none;
+    }
+}
