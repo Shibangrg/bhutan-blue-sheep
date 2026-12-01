@@ -160,6 +160,8 @@ if (empty($hero_slides)) {
 
         <section class="intro-section section-padding">
 
+            <?php get_template_part('template-parts/intro-heritage-backdrop'); ?>
+
             <div class="content-container" data-reveal="up">
 
                 <span class="section-eyebrow">

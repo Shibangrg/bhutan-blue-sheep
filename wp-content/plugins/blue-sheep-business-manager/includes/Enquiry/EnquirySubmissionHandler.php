@@ -3,23 +3,14 @@
 namespace BlueSheep\BusinessManager\Enquiry;
 
 use BlueSheep\BusinessManager\Modules\Notifications\NotificationService;
+use BlueSheep\BusinessManager\Security\NonceManager;
 
 if (!defined('ABSPATH')) {
     exit;
 }
 
-/**
- * Handles public enquiry form submissions.
- *
- * Validates submissions, persists customer and enquiry records through
- * EnquiryPersistenceService, and triggers automated acknowledgement emails
- * when enabled in Notification Settings.
- */
 final class EnquirySubmissionHandler
 {
-    /**
-     * Register public and authenticated submission endpoints.
-     */
     public function register(): void
     {
         add_action(
@@ -33,12 +24,8 @@ final class EnquirySubmissionHandler
         );
     }
 
-    /**
-     * Process an enquiry form submission.
-     */
     public function handle(): void
     {
-        // Accept POST requests only.
         if (
             !isset($_SERVER['REQUEST_METHOD']) ||
             strtoupper((string) $_SERVER['REQUEST_METHOD']) !== 'POST'
@@ -46,32 +33,18 @@ final class EnquirySubmissionHandler
             $this->redirect('invalid');
         }
 
-        // Verify the WordPress security nonce.
-        $nonce = isset($_POST['bsbm_enquiry_nonce'])
-            && is_string($_POST['bsbm_enquiry_nonce'])
-            ? sanitize_text_field(
-                wp_unslash($_POST['bsbm_enquiry_nonce'])
-            )
-            : '';
-
-        if (
-            $nonce === '' ||
-            !wp_verify_nonce($nonce, 'bsbm_submit_enquiry')
-        ) {
+        if (!NonceManager::verifyRequest('bsbm_submit_enquiry', 'bsbm_enquiry_nonce')) {
             $this->redirect('expired');
         }
 
-        // Apply rate limiting after nonce verification.
         $rate_limiter = new EnquiryRateLimiter();
 
         if ($rate_limiter->isLimited()) {
             $this->redirect('rate_limited');
         }
 
-        // Count this nonce-valid submission attempt.
         $rate_limiter->recordAttempt();
 
-        // Check the form submission timestamp.
         $started_at = $_POST['form_started_at'] ?? '';
 
         if (
@@ -91,7 +64,6 @@ final class EnquirySubmissionHandler
             $this->redirect('expired');
         }
 
-        // Reject honeypot submissions.
         $honeypot = $_POST['website'] ?? '';
 
         if (
@@ -101,7 +73,6 @@ final class EnquirySubmissionHandler
             $this->redirect('spam');
         }
 
-        // Validate all submitted customer and enquiry fields.
         $validator = new EnquiryValidator();
         $result = $validator->validate($_POST);
 
@@ -109,7 +80,6 @@ final class EnquirySubmissionHandler
             $this->redirect('invalid');
         }
 
-        // Persist only validated and sanitized data.
         $persistence_service = new EnquiryPersistenceService();
         $save_result = $persistence_service->save($result['data']);
 
@@ -117,8 +87,6 @@ final class EnquirySubmissionHandler
             $this->redirect('save_failed');
         }
 
-        // Trigger the automated acknowledgement email if enabled.
-        // Email failures must never roll back or block a committed enquiry.
         $enquiry_id = isset($save_result['enquiry_id'])
             ? (int) $save_result['enquiry_id']
             : 0;
@@ -130,6 +98,12 @@ final class EnquirySubmissionHandler
             && is_string($result['data']['full_name'])
             ? $result['data']['full_name']
             : '';
+        $enquiry_type = isset($result['data']['enquiry_type'])
+            && is_string($result['data']['enquiry_type'])
+            ? $result['data']['enquiry_type']
+            : 'custom_trip';
+
+        $email_sent = false;
 
         if ($enquiry_id > 0 && $recipient !== '') {
             try {
@@ -140,8 +114,10 @@ final class EnquirySubmissionHandler
                     $customer_name
                 );
 
+                $email_sent = !empty($notification_result['success']);
+
                 if (
-                    !$notification_result['success']
+                    !$email_sent
                     && ($notification_result['status'] ?? '') !== 'disabled'
                 ) {
                     error_log(
@@ -164,13 +140,27 @@ final class EnquirySubmissionHandler
             }
         }
 
-        $this->redirect('success');
+        $ack_token = wp_generate_password(24, false, false);
+        set_transient(
+            'bsbm_ack_' . $ack_token,
+            [
+                'enquiry_id'    => $enquiry_id,
+                'customer_name' => $customer_name,
+                'email'         => $recipient,
+                'enquiry_type'  => $enquiry_type,
+                'email_sent'    => $email_sent,
+            ],
+            5 * MINUTE_IN_SECONDS
+        );
+
+        $source = isset($_POST['bsbm_source']) && is_string($_POST['bsbm_source'])
+            ? sanitize_key(wp_unslash($_POST['bsbm_source']))
+            : 'contact';
+
+        $this->redirect('success', $ack_token, $source);
     }
 
-    /**
-     * Redirect to the Contact Us page with a controlled status.
-     */
-    private function redirect(string $status): void
+    private function redirect(string $status, string $ack_token = '', string $source = 'contact'): void
     {
         $allowed_statuses = [
             'invalid',
@@ -185,21 +175,27 @@ final class EnquirySubmissionHandler
             $status = 'invalid';
         }
 
-        $contact_page = get_page_by_path(
-            'contact-us',
-            OBJECT,
-            'page'
-        );
+        if ($status === 'success' && $source === 'home') {
+            $destination = home_url('/');
+        } else {
+            $contact_page = get_page_by_path(
+                'contact-us',
+                OBJECT,
+                'page'
+            );
 
-        $destination = $contact_page instanceof \WP_Post
-            ? get_permalink($contact_page)
-            : home_url('/contact-us/');
+            $destination = $contact_page instanceof \WP_Post
+                ? get_permalink($contact_page)
+                : home_url('/contact-us/');
+        }
 
-        $redirect_url = add_query_arg(
-            'bsbm_enquiry',
-            $status,
-            $destination
-        );
+        $args = ['bsbm_enquiry' => $status];
+
+        if ($status === 'success' && $ack_token !== '') {
+            $args['bsbm_ack'] = $ack_token;
+        }
+
+        $redirect_url = add_query_arg($args, $destination);
 
         wp_safe_redirect($redirect_url);
         exit;

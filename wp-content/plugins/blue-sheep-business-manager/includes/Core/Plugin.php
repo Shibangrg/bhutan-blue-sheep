@@ -16,6 +16,7 @@ use BlueSheep\BusinessManager\Modules\Quotations\QuotationDispatchHandler;
 use BlueSheep\BusinessManager\Modules\Quotations\QuotationAcceptanceHandler;
 use BlueSheep\BusinessManager\Modules\Bookings\BookingConversionHandler;
 use BlueSheep\BusinessManager\Modules\Bookings\BookingStatusHandler;
+use BlueSheep\BusinessManager\Security\CapabilityManager;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -27,6 +28,7 @@ final class Plugin
 
     public function init(): void
     {
+        add_action('admin_init', [CapabilityManager::class, 'registerCapabilities']);
         $content_types = new ContentTypes();
         $content_types->register();
 

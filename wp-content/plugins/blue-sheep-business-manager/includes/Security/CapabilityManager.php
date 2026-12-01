@@ -6,53 +6,63 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-/**
- * Centralizes authorization and capability checks for the Business Manager.
- */
 final class CapabilityManager
 {
-    private const DEFAULT_CAPABILITY = 'manage_options';
+    public const CAP_MANAGE_BUSINESS      = 'bsbm_manage_business';
+    public const CAP_VIEW_DASHBOARD       = 'bsbm_view_dashboard';
+    public const CAP_MANAGE_ENQUIRIES     = 'bsbm_manage_enquiries';
+    public const CAP_MANAGE_CUSTOMERS     = 'bsbm_manage_customers';
+    public const CAP_MANAGE_QUOTATIONS    = 'bsbm_manage_quotations';
+    public const CAP_MANAGE_BOOKINGS      = 'bsbm_manage_bookings';
+    public const CAP_MANAGE_NOTIFICATIONS = 'bsbm_manage_notifications';
 
-    /**
-     * Return the WordPress capability required to access Business Manager features.
-     */
-    public function getRequiredCapability(): string
+    public static function getAllCapabilities(): array
     {
-        $capability = apply_filters(
-            'bsbm_required_capability',
-            self::DEFAULT_CAPABILITY
-        );
-
-        if (!is_string($capability) || trim($capability) === '') {
-            return self::DEFAULT_CAPABILITY;
-        }
-
-        return $capability;
+        return [
+            self::CAP_MANAGE_BUSINESS,
+            self::CAP_VIEW_DASHBOARD,
+            self::CAP_MANAGE_ENQUIRIES,
+            self::CAP_MANAGE_CUSTOMERS,
+            self::CAP_MANAGE_QUOTATIONS,
+            self::CAP_MANAGE_BOOKINGS,
+            self::CAP_MANAGE_NOTIFICATIONS,
+        ];
     }
 
-    /**
-     * Check whether the current user can access Business Manager screens and actions.
-     */
-    public function canManageBusiness(): bool
+    public static function registerCapabilities(): void
     {
-        return current_user_can($this->getRequiredCapability());
-    }
-
-    /**
-     * Abort the current request with HTTP 403 if the user lacks permission.
-     */
-    public function assertCanManageBusiness(): void
-    {
-        if ($this->canManageBusiness()) {
+        $admin = get_role('administrator');
+        if (!$admin) {
             return;
         }
 
+        foreach (self::getAllCapabilities() as $capability) {
+            if (!$admin->has_cap($capability)) {
+                $admin->add_cap($capability);
+            }
+        }
+    }
+
+    public static function can(string $capability = self::CAP_MANAGE_BUSINESS): bool
+    {
+        return current_user_can('manage_options') || current_user_can($capability);
+    }
+
+    public static function assertCan(
+        string $capability = self::CAP_MANAGE_BUSINESS,
+        string $message = ''
+    ): void {
+        if (self::can($capability)) {
+            return;
+        }
+
+        $error_message = $message !== ''
+            ? $message
+            : __('You do not have permission to perform this action.', 'blue-sheep-business-manager');
+
         wp_die(
-            esc_html__(
-                'You do not have permission to access this resource.',
-                'blue-sheep-business-manager'
-            ),
-            esc_html__('Forbidden', 'blue-sheep-business-manager'),
+            esc_html($error_message),
+            esc_html__('Access Denied', 'blue-sheep-business-manager'),
             ['response' => 403]
         );
     }

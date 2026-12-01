@@ -1,6 +1,6 @@
 <?php
 
-if (!defined('ABSPATH') || !is_front_page()) {
+if (!defined('ABSPATH')) {
     exit;
 }
 
@@ -108,6 +108,7 @@ $modal_bg_url  = file_exists($modal_bg_path)
                     data-bs-modal-form
                 >
                     <input type="hidden" name="action" value="bsbm_submit_enquiry">
+                    <input type="hidden" name="bsbm_source" value="<?php echo is_front_page() ? 'home' : 'modal'; ?>">
                     <?php wp_nonce_field('bsbm_submit_enquiry', 'bsbm_enquiry_nonce'); ?>
                     <input type="hidden" name="form_started_at" value="<?php echo esc_attr((string) time()); ?>">
 

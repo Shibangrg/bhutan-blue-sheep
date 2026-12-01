@@ -434,6 +434,12 @@ function blue_sheep_add_body_theme_class(array $classes): array {
 }
 add_filter('body_class', 'blue_sheep_add_body_theme_class');
 
+function blue_sheep_is_enquiry_success_request(): bool {
+    return isset($_GET['bsbm_enquiry'])
+        && is_string($_GET['bsbm_enquiry'])
+        && sanitize_key(wp_unslash($_GET['bsbm_enquiry'])) === 'success';
+}
+
 function blue_sheep_enqueue_assets() {
     wp_enqueue_style(
         'blue-sheep-google-fonts',
@@ -578,6 +584,27 @@ function blue_sheep_enqueue_assets() {
                 true
             );
         }
+        $intro_heritage_css = get_theme_file_path('/assets/css/intro-heritage.css');
+        if (file_exists($intro_heritage_css)) {
+            wp_enqueue_style(
+                'blue-sheep-intro-heritage',
+                get_theme_file_uri('/assets/css/intro-heritage.css'),
+                array('blue-sheep-hero-animations'),
+                filemtime($intro_heritage_css)
+            );
+            $mobile_deps[] = 'blue-sheep-intro-heritage';
+        }
+
+        $intro_heritage_js = get_theme_file_path('/assets/js/intro-heritage.js');
+        if (file_exists($intro_heritage_js)) {
+            wp_enqueue_script(
+                'blue-sheep-intro-heritage',
+                get_theme_file_uri('/assets/js/intro-heritage.js'),
+                array(),
+                filemtime($intro_heritage_js),
+                true
+            );
+        }
 
         $flight_css = get_theme_file_path('/assets/css/flight-journey.css');
         if (file_exists($flight_css)) {
@@ -597,28 +624,6 @@ function blue_sheep_enqueue_assets() {
                 get_theme_file_uri('/assets/js/flight-journey.js'),
                 array(),
                 filemtime($flight_js),
-                true
-            );
-        }
-
-        $modal_css = get_theme_file_path('/assets/css/modal.css');
-        if (file_exists($modal_css)) {
-            wp_enqueue_style(
-                'blue-sheep-modal',
-                get_theme_file_uri('/assets/css/modal.css'),
-                array('blue-sheep-hero-animations'),
-                filemtime($modal_css)
-            );
-            $mobile_deps[] = 'blue-sheep-modal';
-        }
-
-        $modal_js = get_theme_file_path('/assets/js/enquiry-modal.js');
-        if (file_exists($modal_js)) {
-            wp_enqueue_script(
-                'blue-sheep-enquiry-modal',
-                get_theme_file_uri('/assets/js/enquiry-modal.js'),
-                array(),
-                filemtime($modal_js),
                 true
             );
         }
@@ -643,6 +648,52 @@ function blue_sheep_enqueue_assets() {
                 get_theme_file_uri('/assets/js/gallery-lightbox.js'),
                 array(),
                 filemtime($lightbox_js),
+                true
+            );
+        }
+    }
+
+    $modal_css = get_theme_file_path('/assets/css/modal.css');
+    if (file_exists($modal_css)) {
+        wp_enqueue_style(
+            'blue-sheep-modal',
+            get_theme_file_uri('/assets/css/modal.css'),
+            array('blue-sheep-hero-animations'),
+            filemtime($modal_css)
+        );
+        $mobile_deps[] = 'blue-sheep-modal';
+    }
+
+    $modal_js = get_theme_file_path('/assets/js/enquiry-modal.js');
+    if (file_exists($modal_js)) {
+        wp_enqueue_script(
+            'blue-sheep-enquiry-modal',
+            get_theme_file_uri('/assets/js/enquiry-modal.js'),
+            array(),
+            filemtime($modal_js),
+            true
+        );
+    }
+
+    if (blue_sheep_is_enquiry_success_request()) {
+        $ack_css = get_theme_file_path('/assets/css/acknowledgement-modal.css');
+        if (file_exists($ack_css)) {
+            wp_enqueue_style(
+                'blue-sheep-acknowledgement-modal',
+                get_theme_file_uri('/assets/css/acknowledgement-modal.css'),
+                array('blue-sheep-style'),
+                filemtime($ack_css)
+            );
+            $mobile_deps[] = 'blue-sheep-acknowledgement-modal';
+        }
+
+        $ack_js = get_theme_file_path('/assets/js/acknowledgement-modal.js');
+        if (file_exists($ack_js)) {
+            wp_enqueue_script(
+                'blue-sheep-acknowledgement-modal',
+                get_theme_file_uri('/assets/js/acknowledgement-modal.js'),
+                array(),
+                filemtime($ack_js),
                 true
             );
         }
@@ -730,10 +781,15 @@ function blue_sheep_render_floating_widgets(): void {
 add_action('wp_footer', 'blue_sheep_render_floating_widgets');
 
 function blue_sheep_render_enquiry_modal(): void {
-    if (!is_front_page()) {
-        return;
-    }
-
     get_template_part('template-parts/enquiry-modal');
 }
 add_action('wp_footer', 'blue_sheep_render_enquiry_modal');
+
+function blue_sheep_render_acknowledgement_modal(): void {
+    if (!blue_sheep_is_enquiry_success_request()) {
+        return;
+    }
+
+    get_template_part('template-parts/enquiry-acknowledgement-modal');
+}
+add_action('wp_footer', 'blue_sheep_render_acknowledgement_modal');

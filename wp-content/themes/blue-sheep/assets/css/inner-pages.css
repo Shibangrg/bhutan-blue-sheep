@@ -1621,3 +1621,229 @@ main#main-content {
         height: 40px !important;
     }
 }
+.contact-steps {
+    padding: 34px 0;
+    background: #f5f0e6;
+    border-bottom: 1px solid rgba(184, 149, 83, 0.28);
+}
+
+.contact-steps__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.contact-step-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 18px 20px;
+    background: #ffffff;
+    border: 1px solid rgba(23, 61, 50, 0.1);
+    border-radius: 10px;
+}
+
+.contact-step-card__num {
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #173d32;
+    color: #f5f0e6;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.contact-step-card__body h3 {
+    margin: 0 0 5px;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #173d32;
+}
+
+.contact-step-card__body p {
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    line-height: 1.55;
+    color: #4a5550;
+}
+
+.contact-license-pill {
+    display: inline-block;
+    margin-bottom: 12px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(23, 61, 50, 0.08);
+    border: 1px solid rgba(184, 149, 83, 0.45);
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: #173d32;
+}
+
+.contact-direct-promise {
+    margin: 14px 0 12px;
+    padding: 11px 13px;
+    background: #f5f0e6;
+    border-left: 3px solid #b89553;
+    border-radius: 0 6px 6px 0;
+    font-family: 'Inter', sans-serif;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: #2f3b36;
+}
+
+.contact-faq {
+    padding: 68px 0;
+    background: #f5f0e6;
+    border-top: 1px solid rgba(184, 149, 83, 0.28);
+}
+
+.contact-faq__header {
+    max-width: 680px;
+    margin: 0 auto 36px;
+    text-align: center;
+}
+
+.contact-faq__header h2 {
+    margin: 6px 0 10px;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(28px, 3.6vw, 38px);
+    font-weight: 700;
+    color: #173d32;
+}
+
+.contact-faq__header p {
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: #4a5550;
+}
+
+.contact-faq__list {
+    max-width: 860px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.contact-faq__item {
+    background: #ffffff;
+    border: 1px solid rgba(23, 61, 50, 0.12);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.contact-faq__item[open] {
+    border-color: rgba(184, 149, 83, 0.7);
+    box-shadow: 0 10px 26px rgba(23, 61, 50, 0.06);
+}
+
+.contact-faq__question {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 22px;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #173d32;
+}
+
+.contact-faq__question::-webkit-details-marker {
+    display: none;
+}
+
+.contact-faq__icon {
+    position: relative;
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+}
+
+.contact-faq__icon::before,
+.contact-faq__icon::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    background: #b89553;
+    border-radius: 2px;
+    transform: translate(-50%, -50%);
+    transition: transform 0.22s ease, opacity 0.22s ease;
+}
+
+.contact-faq__icon::before {
+    width: 14px;
+    height: 2px;
+}
+
+.contact-faq__icon::after {
+    width: 2px;
+    height: 14px;
+}
+
+.contact-faq__item[open] .contact-faq__icon::after {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.contact-faq__answer {
+    padding: 0 22px 18px;
+}
+
+.contact-faq__answer p {
+    margin: 0;
+    padding-top: 12px;
+    border-top: 1px solid #f0ece3;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #3d4843;
+}
+
+@media (max-width: 900px) {
+    .contact-steps__grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+}
+
+@media (max-width: 600px) {
+    .contact-steps {
+        padding: 24px 0;
+    }
+
+    .contact-step-card {
+        padding: 14px 15px;
+    }
+
+    .contact-faq {
+        padding: 46px 0;
+    }
+
+    .contact-faq__question {
+        padding: 15px 16px;
+        font-size: 14px;
+    }
+
+    .contact-faq__answer {
+        padding: 0 16px 15px;
+    }
+}

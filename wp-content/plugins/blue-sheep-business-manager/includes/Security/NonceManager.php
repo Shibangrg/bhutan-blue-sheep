@@ -6,122 +6,74 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-/**
- * Centralizes CSRF nonce generation and verification for the Business Manager.
- */
 final class NonceManager
 {
-    /**
-     * Create a WordPress nonce for a given action.
-     */
-    public function create(string $action): string
+    public static function create(string $action): string
     {
         return wp_create_nonce($action);
     }
 
-    /**
-     * Generate or output a WordPress hidden nonce field.
-     */
-    public function field(
+    public static function field(
         string $action,
-        string $field_name = '_wpnonce',
+        string $name = '_wpnonce',
         bool $referer = true,
         bool $echo = true
     ): string {
-        return wp_nonce_field($action, $field_name, $referer, $echo);
+        return (string) wp_nonce_field($action, $name, $referer, $echo);
     }
 
-    /**
-     * Verify a raw nonce value against an action.
-     */
-    public function verify(string $nonce, string $action): bool
-    {
-        $nonce = sanitize_text_field($nonce);
+    public static function url(
+        string $url,
+        string $action,
+        string $name = '_wpnonce'
+    ): string {
+        return wp_nonce_url($url, $action, $name);
+    }
 
+    public static function verify(string $nonce, string $action): bool
+    {
         if ($nonce === '' || $action === '') {
             return false;
         }
 
-        return wp_verify_nonce($nonce, $action) !== false;
+        return (bool) wp_verify_nonce($nonce, $action);
     }
 
-    /**
-     * Verify a nonce submitted via HTTP POST.
-     */
-    public function verifyPost(
-        string $action,
-        string $field_name = '_wpnonce'
-    ): bool {
-        if (
-            !isset($_POST[$field_name])
-            || !is_string($_POST[$field_name])
-        ) {
-            return false;
-        }
-
-        $nonce = wp_unslash($_POST[$field_name]);
-
-        return $this->verify($nonce, $action);
-    }
-
-    /**
-     * Verify a nonce submitted via HTTP GET.
-     */
-    public function verifyGet(
-        string $action,
-        string $field_name = '_wpnonce'
-    ): bool {
-        if (
-            !isset($_GET[$field_name])
-            || !is_string($_GET[$field_name])
-        ) {
-            return false;
-        }
-
-        $nonce = wp_unslash($_GET[$field_name]);
-
-        return $this->verify($nonce, $action);
-    }
-
-    /**
-     * Abort the request with HTTP 403 if the POST nonce is missing or invalid.
-     */
-    public function assertValidPost(
-        string $action,
-        string $field_name = '_wpnonce'
-    ): void {
-        if ($this->verifyPost($action, $field_name)) {
-            return;
-        }
-
-        $this->abortInvalidNonce();
-    }
-
-    /**
-     * Abort the request with HTTP 403 if the GET nonce is missing or invalid.
-     */
-    public function assertValidGet(
-        string $action,
-        string $field_name = '_wpnonce'
-    ): void {
-        if ($this->verifyGet($action, $field_name)) {
-            return;
-        }
-
-        $this->abortInvalidNonce();
-    }
-
-    /**
-     * Terminate execution on CSRF verification failure.
-     */
-    private function abortInvalidNonce(): void
+    public static function verifyRequest(string $action, string $field = '_wpnonce'): bool
     {
+        $raw = null;
+
+        if (isset($_POST[$field])) {
+            $raw = $_POST[$field];
+        } elseif (isset($_GET[$field])) {
+            $raw = $_GET[$field];
+        }
+
+        if (!is_string($raw)) {
+            return false;
+        }
+
+        $nonce = sanitize_text_field(wp_unslash($raw));
+
+        return self::verify($nonce, $action);
+    }
+
+    public static function assertRequest(
+        string $action,
+        string $field = '_wpnonce',
+        string $message = ''
+    ): void {
+        if (self::verifyRequest($action, $field)) {
+            return;
+        }
+
+        $error_message = $message !== ''
+            ? $message
+            : __('Security verification failed. Please refresh the page and try again.', 'blue-sheep-business-manager');
+
         wp_die(
-            esc_html__(
-                'Security check failed. Please refresh the page and try again.',
-                'blue-sheep-business-manager'
-            ),
-            esc_html__('Forbidden', 'blue-sheep-business-manager'),
+            esc_html($error_message),
+            esc_html__('Invalid Security Token', 'blue-sheep-business-manager'),
             ['response' => 403]
         );
     }
